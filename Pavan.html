@@ -1,1 +1,175 @@
-online shopping store 
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Ultimate Store</title>
+<style>
+body{font-family:Arial;margin:0;background:#f2f2f2;text-align:center}
+header{background:#000;color:#fff;padding:15px;font-size:22px}
+
+/* Welcome Screen */
+#welcome{
+position:fixed;top:0;left:0;width:100%;height:100%;
+background:#000;color:#fff;display:flex;
+justify-content:center;align-items:center;
+font-size:28px;animation:fade 3s forwards}
+@keyframes fade{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+/* Product */
+.product{
+background:#fff;margin:15px;padding:15px;
+border-radius:10px;box-shadow:0 0 10px #ccc}
+.product img{
+width:100%;max-width:250px;height:200px;
+object-fit:cover;border-radius:10px}
+button{
+padding:8px 15px;margin:5px;
+background:#28a745;color:#fff;border:none;
+border-radius:5px}
+.deleteBtn{background:red}
+
+/* Admin */
+#adminPanel{
+display:none;position:fixed;top:10%;
+left:50%;transform:translateX(-50%);
+background:#fff;padding:20px;border-radius:10px;
+box-shadow:0 0 15px #000}
+input{padding:8px;margin:5px;width:90%}
+
+/* Order Form */
+#orderForm{
+display:none;background:#fff;padding:15px;
+margin:15px;border-radius:10px;
+box-shadow:0 0 10px #ccc}
+#totalBill{font-size:18px;font-weight:bold;margin:10px}
+</style>
+</head>
+<body>
+
+<div id="welcome">🔥 Welcome To My Store 🔥</div>
+
+<header>🛒 My Online Store</header>
+
+<div id="products"></div>
+
+<!-- ORDER FORM -->
+<div id="orderForm">
+<h3>🧾 Order Details</h3>
+<div id="totalBill"></div>
+<input type="text" id="custName" placeholder="Your Name"><br>
+<input type="number" id="custMobile" placeholder="Mobile Number"><br>
+<input type="text" id="custAddress" placeholder="Address"><br>
+<input type="number" id="custAadhar" placeholder="Aadhaar Last 4 Digits"><br>
+<button onclick="confirmOrder()">Confirm Order</button>
+</div>
+
+<!-- SECRET ADMIN PANEL -->
+<div id="adminPanel">
+<h3>Owner Panel</h3>
+<input type="file" id="image"><br>
+<input type="text" id="caption" placeholder="Product Name"><br>
+<input type="number" id="price" placeholder="Price"><br>
+<button onclick="addProduct()">Add Product</button>
+<button onclick="closeAdmin()">Close</button>
+</div>
+
+<script>
+let phone="919876543210"; // अपना WhatsApp नंबर डालो
+let products=JSON.parse(localStorage.getItem("products"))||[];
+let selectedProduct=null;
+
+/* SHOW PRODUCTS */
+function showProducts(){
+let container=document.getElementById("products");
+container.innerHTML="";
+products.forEach((p,index)=>{
+container.innerHTML+=`
+<div class="product">
+<img src="${p.image}">
+<h3>${p.caption}</h3>
+<p>₹ ${p.price}</p>
+<button onclick="orderNow(${index})">Order</button>
+<button class="deleteBtn" onclick="deleteProduct(${index})" style="display:none" id="del${index}">Delete</button>
+</div>`;
+});
+}
+showProducts();
+
+/* ADD PRODUCT */
+function addProduct(){
+let file=document.getElementById("image").files[0];
+if(!file) return alert("Photo select karo");
+let reader=new FileReader();
+reader.onload=function(e){
+products.push({
+image:e.target.result,
+caption:document.getElementById("caption").value,
+price:document.getElementById("price").value
+});
+localStorage.setItem("products",JSON.stringify(products));
+showProducts();
+};
+reader.readAsDataURL(file);
+}
+
+/* DELETE */
+function deleteProduct(index){
+products.splice(index,1);
+localStorage.setItem("products",JSON.stringify(products));
+showProducts();
+}
+
+/* ORDER */
+function orderNow(index){
+selectedProduct=products[index];
+document.getElementById("orderForm").style.display="block";
+document.getElementById("totalBill").innerHTML=
+"Total Bill: ₹ "+selectedProduct.price;
+window.scrollTo(0,document.body.scrollHeight);
+}
+
+/* CONFIRM ORDER */
+function confirmOrder(){
+let name=document.getElementById("custName").value;
+let mobile=document.getElementById("custMobile").value;
+let address=document.getElementById("custAddress").value;
+let aadhar=document.getElementById("custAadhar").value;
+
+if(!name||!mobile||!address||!aadhar)
+return alert("Sab details bharo");
+
+let msg=`New Order:%0AProduct: ${selectedProduct.caption}%0APrice: ₹${selectedProduct.price}%0AName: ${name}%0AMobile: ${mobile}%0AAddress: ${address}%0AAadhaar Last4: ${aadhar}`;
+
+window.open(`https://wa.me/${phone}?text=${msg}`);
+}
+
+/* SECRET HOLD LOGIN */
+let holdTimer;
+document.body.addEventListener("touchstart",()=>{
+holdTimer=setTimeout(()=>{
+let pass=prompt("Enter Owner Password");
+if(pass==="1234"){
+document.getElementById("adminPanel").style.display="block";
+showDeleteButtons();
+}
+},3000);
+});
+document.body.addEventListener("touchend",()=>{
+clearTimeout(holdTimer);
+});
+
+function showDeleteButtons(){
+for(let i=0;i<products.length;i++){
+let btn=document.getElementById("del"+i);
+if(btn) btn.style.display="inline-block";
+}
+}
+
+function closeAdmin(){
+document.getElementById("adminPanel").style.display="none";
+showProducts();
+}
+</script>
+
+</body>
+</html>
